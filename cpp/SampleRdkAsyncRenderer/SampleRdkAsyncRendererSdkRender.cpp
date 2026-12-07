@@ -130,10 +130,8 @@ bool CAsyncRenderContext::RenderCore(void)
 		if (m_bCancel)
 			break;
 
-#if defined(ON_RUNTIME_WIN)
-		if (0 != (::GetAsyncKeyState(VK_SHIFT) & 0x8000))
+		if (0 != (::RhinoGetAsyncKeyState(VK_SHIFT) & 0x8000))
 			return false; // Press SHIFT to fail (for testing).
-#endif
 
 		const int pixelY = y - m_Region.top;
 
@@ -251,12 +249,7 @@ bool CAsyncRenderContext::RenderCore(void)
 		percent = (pixelY * 100) / height;
 		m_pRenderWindow->SetProgress(L"Rendering...", percent);
 
-#if defined(ON_RUNTIME_WIN)
-		const bool bFullSpeed = (0 != (::GetAsyncKeyState(VK_CONTROL) & 0x8000));
-#else
-		// The Mac SDK has no call for this yet. RH-99063
-		const bool bFullSpeed = false;
-#endif
+		const bool bFullSpeed = (0 != (::RhinoGetAsyncKeyState(VK_CONTROL) & 0x8000));
 		if (!bFullSpeed)
 		{
 			// Deliberate slowdown for testing.
