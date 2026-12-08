@@ -109,7 +109,7 @@ void CSampleImportExportPluginPlugIn::AddFileType(ON_ClassArray<CRhinoFileType>&
   UNREFERENCED_PARAMETER(options);
 
   // The last argument adds an Options button to the file dialog, which is what
-  // makes DisplayOptionsDialog reachable.
+  // makes DisplayImportOptionsDialog reachable.
   CRhinoFileType ft(PlugInID(), L"Sample Point Files (*.samplepts)", L"samplepts", true);
   extensions.Append(ft);
 }
@@ -120,7 +120,7 @@ void CSampleImportExportPluginPlugIn::AddFileType(ON_ClassArray<CRhinoFileType>&
 
   // Deliberately the same description and extension as the read list. A format the
   // plug-in both reads and writes normally looks identical in both dialogs, which
-  // is why DisplayOptionsDialog cannot tell them apart by description.
+  // is why the options dialog is one override per direction.
   CRhinoFileType ft(PlugInID(), L"Sample Point Files (*.samplepts)", L"samplepts", true);
   extensions.Append(ft);
 }
@@ -209,18 +209,20 @@ int CSampleImportExportPluginPlugIn::WriteFile(const wchar_t* filename, int inde
 /////////////////////////////////////////////////////////////////////////////
 // Options
 
-void CSampleImportExportPluginPlugIn::DisplayOptionsDialog(HWND parent, const CRhinoFileType& fileType)
+static void ShowOptionsMessage(HWND parent, const wchar_t* direction, const wchar_t* plug_in_name)
 {
-  // One override serves both dialogs. Ask the file type which one is calling -
-  // the description is the same in both directions.
-  const wchar_t* direction = L"unknown";
-  if (fileType.IsForImport())
-    direction = L"import";
-  else if (fileType.IsForExport())
-    direction = L"export";
-
   ON_wString message;
   message.Format(L"SampleImportExportPlugin options for %s.", direction);
 
-  ::RhinoMessageBox(parent, message, RhinoPlugInName(), MB_OK | MB_ICONINFORMATION);
+  ::RhinoMessageBox(parent, message, plug_in_name, MB_OK | MB_ICONINFORMATION);
+}
+
+void CSampleImportExportPluginPlugIn::DisplayImportOptionsDialog(HWND parent, const CRhinoFileType&)
+{
+  ShowOptionsMessage(parent, L"import", RhinoPlugInName());
+}
+
+void CSampleImportExportPluginPlugIn::DisplayExportOptionsDialog(HWND parent, const CRhinoFileType&)
+{
+  ShowOptionsMessage(parent, L"export", RhinoPlugInName());
 }

@@ -44,11 +44,11 @@ public:
   // AddFileType.
   int WriteFile(const wchar_t* filename, int index, CRhinoDoc& doc, const CRhinoFileWriteOptions& options) override;
 
-  // There is one of these, not one per direction, so the same override serves the
-  // Open dialog and the Save dialog. CRhinoFileType::IsForImport() tells them
-  // apart. The description string does not: this plug-in uses one description for
-  // both directions, which is normal for a format that is read and written.
-  void DisplayOptionsDialog(HWND parent, const CRhinoFileType& fileType) override;
+  // One per direction. The file type alone would not tell them apart: this plug-in
+  // uses one description for both directions, which is normal for a format that is
+  // read and written.
+  void DisplayImportOptionsDialog(HWND parent, const CRhinoFileType& fileType) override;
+  void DisplayExportOptionsDialog(HWND parent, const CRhinoFileType& fileType) override;
 
 private:
   ON_wString m_plugin_version;

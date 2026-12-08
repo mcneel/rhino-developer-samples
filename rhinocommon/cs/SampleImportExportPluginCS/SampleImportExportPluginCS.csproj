@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- No -windows and no UI framework: the plug-in runs on Windows, Mac and Linux. -->
+    <TargetFramework>net9.0</TargetFramework>
+    <TargetExt>.rhp</TargetExt>
+    <OutputPath>../bin/</OutputPath>
+    <OutputType>Library</OutputType>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Company>Robert McNeel &amp; Associates</Company>
+    <Copyright>Copyright © 2026, Robert McNeel &amp; Associates</Copyright>
+    <Product>SampleImportExportPluginCS</Product>
+    <Description>Sample combined import/export plug-in</Description>
+    <Version>9.0.0</Version>
+  </PropertyGroup>
+  <PropertyGroup>
+    <NoWarn>1701;1702;NU1701</NoWarn>
+  </PropertyGroup>
+  <!-- Rhino.PlugIns.ImportExportPlugIn is not in a published RhinoCommon package yet, so this
+       builds against a Rhino source tree. Replace this group with
+       <PackageReference Include="RhinoCommon" Version="..." /> once it ships. -->
+  <PropertyGroup>
+    <RhinoSourceBin Condition="'$(RhinoSourceBin)' == ''">C:\mcneel\rhino9x\src4\bin\Debug\netcore</RhinoSourceBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="RhinoCommon">
+      <HintPath>$(RhinoSourceBin)\RhinoCommon.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Rhino.UI">
+      <HintPath>$(RhinoSourceBin)\Rhino.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
