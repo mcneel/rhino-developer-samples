@@ -18,16 +18,14 @@
   <!-- Rhino.PlugIns.ImportExportPlugIn is not in a published RhinoCommon package yet, so this
        builds against a Rhino source tree. Replace this group with
        <PackageReference Include="RhinoCommon" Version="..." /> once it ships. -->
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(RhinoSourceBin)' == ''">
+    <RhinoSourceBin Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(HOME)/mcneel/rhino9x/src4/bin/DebugMacRhino</RhinoSourceBin>
     <RhinoSourceBin Condition="'$(RhinoSourceBin)' == ''">C:\mcneel\rhino9x\src4\bin\Debug\netcore</RhinoSourceBin>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Rhino.UI.Dialogs is in RhinoCommon, so Rhino.UI.dll is not needed. -->
     <Reference Include="RhinoCommon">
-      <HintPath>$(RhinoSourceBin)\RhinoCommon.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Rhino.UI">
-      <HintPath>$(RhinoSourceBin)\Rhino.UI.dll</HintPath>
+      <HintPath>$(RhinoSourceBin)/RhinoCommon.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

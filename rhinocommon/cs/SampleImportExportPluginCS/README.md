@@ -23,8 +23,10 @@ Building Sample
 project references a Rhino source tree instead of the NuGet package. Point it at yours:
 
     dotnet build -p:RhinoSourceBin=C:\mcneel\rhino9x\src4\bin\Debug\netcore
+    dotnet build -p:RhinoSourceBin=$HOME/mcneel/rhino9x/src4/bin/DebugMacRhino
 
-The default is that path. Replace the `Reference` group in the `.csproj` with a
+Without the property, the project uses the path above for the operating system it builds on.
+Replace the `Reference` group in the `.csproj` with a
 `PackageReference` to RhinoCommon once the class ships, and add the project to
 `SamplesCs.sln` then — adding it now would break that solution for anyone without a source
 tree at the path above.
