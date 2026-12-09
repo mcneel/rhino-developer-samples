@@ -80,6 +80,8 @@ Public Class GumballExampleCommand
       Dim xform As Transform = dc.PreTransform
       TransformObjects(list, xform, bCopy, bCopy)
     End If
+    dc.Dispose()
+    base_gumball.Dispose()
     doc.Views.Redraw()
     Return cmdrc
   End Function

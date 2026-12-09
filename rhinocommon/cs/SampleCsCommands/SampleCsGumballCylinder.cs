@@ -90,6 +90,11 @@ namespace SampleCsCommands
         break;
       }
 
+      radius_dc.Dispose();
+      height_dc.Dispose();
+      radius_go.Dispose();
+      height_go.Dispose();
+
       doc.Views.Redraw();
 
       return Result.Success;

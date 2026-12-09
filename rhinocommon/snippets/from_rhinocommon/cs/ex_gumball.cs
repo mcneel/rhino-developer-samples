@@ -87,6 +87,8 @@ namespace examples_cs
         Transform xform = dc.PreTransform;
         TransformObjects(list, xform, bCopy, bCopy);
       }
+      dc.Dispose();
+      base_gumball.Dispose();
       doc.Views.Redraw();
       return cmdrc;
     }
