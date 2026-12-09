@@ -1,5 +1,5 @@
-# requires rhino3dm 9.2.0b1
-# python3 -m pip install rhino3dm==9.2.0b1 compute-rhino3d
+# requires rhino3dm 9.2.0
+# python3 -m pip install rhino3dm==9.2.0 compute-rhino3d
 from rhino3dm import *
 import tkinter as Tkinter
 import time
