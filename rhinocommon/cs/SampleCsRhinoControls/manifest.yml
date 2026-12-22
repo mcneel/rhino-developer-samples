@@ -1,0 +1,16 @@
+---
+name: SampleCsRhinoControls
+version: 9.0.0
+authors:
+- Robert McNeel & Associates
+description: >
+  A panel that shows the public controls in Rhino.UI.Controls, with Rhino's own
+  padding, spacing and icons. Each control has an info button that opens its
+  developer documentation.
+url: https://developer.rhino3d.com/guides/eto/rhino-specific/controls/
+icon: icon.png
+keywords:
+- sample
+- eto
+- ui
+- panel
