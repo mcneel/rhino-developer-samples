@@ -76,6 +76,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleCsRenderContentMenu",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleCommandLineView", "SampleCommandLineView\SampleCommandLineView.csproj", "{500894C1-EECA-6CD8-8C0C-F9B4950207A4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleCsRhinoControls", "SampleCsRhinoControls\SampleCsRhinoControls.csproj", "{FA15C3D0-68FA-4441-B8D1-3769059DD3E2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -218,6 +220,10 @@ Global
 		{500894C1-EECA-6CD8-8C0C-F9B4950207A4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{500894C1-EECA-6CD8-8C0C-F9B4950207A4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{500894C1-EECA-6CD8-8C0C-F9B4950207A4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA15C3D0-68FA-4441-B8D1-3769059DD3E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA15C3D0-68FA-4441-B8D1-3769059DD3E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA15C3D0-68FA-4441-B8D1-3769059DD3E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA15C3D0-68FA-4441-B8D1-3769059DD3E2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
