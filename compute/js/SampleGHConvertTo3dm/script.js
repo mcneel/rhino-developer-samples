@@ -129,7 +129,7 @@ async function compute() {
   // set up loader for converting the results to threejs
   const loader = new Rhino3dmLoader()
   // the three.js 3DMLoader loads its own copy of rhino3dm and uses the rhino3dm 8 API, so it stays on 8.x
-  loader.setLibraryPath( 'https://unpkg.com/rhino3dm@8.35.0/' )
+  loader.setLibraryPath( 'https://unpkg.com/rhino3dm@9.2.0/' )
 
   loader.parse( buffer, function ( object ) 
   {
