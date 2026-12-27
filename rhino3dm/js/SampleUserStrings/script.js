@@ -28,31 +28,29 @@ async function load() {
     const arr = new Uint8Array(buffer)
     doc = rhino.File3dm.fromByteArray(arr)
 
-    const objs = doc.objects()
-    const cnt = objs.count
-
     // Get User Strings from Attributes and Object straight from the Rhino file:
 
     console.group( 'User Strings from .3dm' )
 
-    for ( var i = 0; i < cnt; i ++ ) {
+    for ( const rhinoObject of doc.objects ) {
 
-        const rhinoObject = objs.get( i )
+        const geometry = rhinoObject.geometry
+        const attributes = rhinoObject.attributes
 
-        console.log(rhinoObject.geometry())
+        console.log( geometry )
 
-        if ( rhinoObject.geometry().objectType === rhino.ObjectType.Curve ) continue
+        if ( geometry.objectType === rhino.ObjectType.Curve ) continue
         
-        if ( rhinoObject.attributes().userStringCount > 0 ) {
+        if ( attributes.userStringCount > 0 ) {
             // get them
-            const a_userStrings = rhinoObject.attributes().getUserStrings()
+            const a_userStrings = attributes.getUserStrings()
 
             console.log( a_userStrings )
         }
 
-        if ( rhinoObject.geometry().userStringCount > 0 ) {
+        if ( geometry.userStringCount > 0 ) {
             // get them
-            const g_userStrings = rhinoObject.geometry().getUserStrings()
+            const g_userStrings = geometry.getUserStrings()
             console.log( g_userStrings )
         }
     }
@@ -61,7 +59,7 @@ async function load() {
 
     // load and pass to threejs
     const loader = new Rhino3dmLoader()
-    loader.setLibraryPath( 'https://unpkg.com/rhino3dm@8.35.0/' )
+    loader.setLibraryPath( 'https://unpkg.com/rhino3dm@9.2.0/' )
 
     loader.load( model, function ( object ) {
 

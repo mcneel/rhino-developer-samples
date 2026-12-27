@@ -19,9 +19,8 @@ init()
 
 let material = new THREE.MeshNormalMaterial()
 
-let objects = doc.objects()
-for (let i = 0; i < objects.count; i++) {
-    let mesh = objects.get(i).geometry()
+for (const obj of doc.objects) {
+    const mesh = obj.geometry
     if(mesh instanceof rhino.Mesh) {
         // convert all meshes in 3dm model into threejs objects
         let threeMesh = meshToThreejs(mesh, material)
@@ -65,7 +64,13 @@ function onWindowResize() {
 }
 
 function meshToThreejs(mesh, material) {
-    const loader = new THREE.BufferGeometryLoader()
-    const geometry = loader.parse(mesh.toThreejsJSON())
+    // typed arrays for BufferGeometry; false keeps Rhino's Z-up (this scene sets DEFAULT_UP to Z)
+    const buffers = mesh.toThreejsBuffers(false)
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(buffers.position, 3))
+    geometry.setAttribute('normal', new THREE.BufferAttribute(buffers.normal, 3))
+    if (buffers.uv) geometry.setAttribute('uv', new THREE.BufferAttribute(buffers.uv, 2))
+    if (buffers.color) geometry.setAttribute('color', new THREE.BufferAttribute(buffers.color, 3))
+    geometry.setIndex(new THREE.BufferAttribute(buffers.index, 1))
     return new THREE.Mesh(geometry, material)
 }

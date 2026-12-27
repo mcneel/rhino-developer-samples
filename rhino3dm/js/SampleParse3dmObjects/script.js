@@ -18,52 +18,54 @@ create()
 function create () {
 
     const loader = new Rhino3dmLoader()
-    loader.setLibraryPath( 'https://unpkg.com/rhino3dm@8.35.0/' )
+    loader.setLibraryPath( 'https://unpkg.com/rhino3dm@9.2.0/' )
 
     doc = new rhino.File3dm()
 
     // Create layers
 
     //parent layer for Point Objects and Point Clouds
-    const pt_index = doc.layers().addLayer( 'Points', { r: 255, g: 0, b: 0, a: 255 } )
-    const pts_layer_id = doc.layers().findName( 'Points', '').id
+    const pt_index = doc.layers.addLayer( 'Points', { r: 255, g: 0, b: 0, a: 255 } )
+    const pts_layer_id = doc.layers.findName( 'Points', '' ).id
 
     //because we want to nest this layer, we need to set the parent layer id
     const layer_pointObjects = new rhino.Layer()
     layer_pointObjects.name = 'Point Objects'
     layer_pointObjects.color = { r: 255, g: 0, b: 0, a: 255 }
     layer_pointObjects.parentLayerId = pts_layer_id
-    const ptObject_layer_index = doc.layers().add( layer_pointObjects )
+    doc.layers.add( layer_pointObjects )
+    const ptObject_layer_index = doc.layers.count - 1
 
     //because we want to nest this layer, we need to set the parent layer id
     const layer_pointCloud = new rhino.Layer()
     layer_pointCloud.name = 'Point Clouds'
     layer_pointCloud.color = { r: 255, g: 0, b: 0, a: 255 }
     layer_pointCloud.parentLayerId = pts_layer_id
-    const ptCloud_layer_index = doc.layers().add( layer_pointCloud )
+    doc.layers.add( layer_pointCloud )
+    const ptCloud_layer_index = doc.layers.count - 1
 
-    const curves_layer_index = doc.layers().addLayer( 'Curves',  { r: 0, g: 0, b: 0, a: 255 })
+    const curves_layer_index = doc.layers.addLayer( 'Curves',  { r: 0, g: 0, b: 0, a: 255 })
 
-    const meshes_layer_index = doc.layers().addLayer( 'Meshes', { r: 255, g: 255, b: 0, a: 255 } )
+    const meshes_layer_index = doc.layers.addLayer( 'Meshes', { r: 255, g: 255, b: 0, a: 255 } )
 
-    const brep_layer_index = doc.layers().addLayer( 'Breps', { r: 255, g: 255, b: 255, a: 255 } )
+    const brep_layer_index = doc.layers.addLayer( 'Breps', { r: 255, g: 255, b: 255, a: 255 } )
 
-    const extrusion_layer_index = doc.layers().addLayer( 'Extrusions', { r: 0, g: 255, b: 255, a: 255 } )
+    const extrusion_layer_index = doc.layers.addLayer( 'Extrusions', { r: 0, g: 255, b: 255, a: 255 } )
 
-    const textdot_layer_index = doc.layers().addLayer( 'TextDots', { r: 0, g: 0, b: 255, a: 255 } )
+    const textdot_layer_index = doc.layers.addLayer( 'TextDots', { r: 0, g: 0, b: 255, a: 255 } )
 
 
     // Create two groups
 
-    doc.groups().add(new rhino.Group())
-    doc.groups().add(new rhino.Group())
-    console.log(`nº of groups ${doc.groups().count}`)
+    doc.allGroups.addGroup()
+    doc.allGroups.addGroup()
+    console.log(`nº of groups ${doc.allGroups.count}`)
 
-    const group1 = doc.groups().get(0)
+    const group1 = doc.allGroups.get(0)
     console.log(`group id: ${group1.id}`)
     console.log(`group index: ${group1.index}`)
 
-    const group2 = doc.groups().get(1)
+    const group2 = doc.allGroups.get(1)
     console.log(`group id: ${group2.id}`)
     console.log(`group index: ${group2.index}`)
 
@@ -77,41 +79,42 @@ function create () {
 
     // POINTS
 
-    const ptA = [0, 0, 0]
+    const ptA = { X: 0, Y: 0, Z: 0 }
     const point = new rhino.Point( ptA )
 
-    doc.objects().add( point, oa_points )
+    doc.objects.add( point, oa_points )
 
     // POINTCLOUD
 
-    const ptB = [ 10, 0, 0 ]
-    const ptC = [ 10, 10, 0 ]
-    const ptD = [ 0, 10, 0 ]
-    const ptE = [ 20, 20, 20 ]
-    const ptF = [ 30, 0, 0 ]
-    const ptG = [ 35, 5, 0 ]
-    const ptH = [ 40, -5, 0 ]
-    const ptI = [ 45, 5, 0 ]
-    const ptJ = [ 50, 0, 0 ]
-    const ptK = [ 50, 0, 0 ]
-    const ptL = [ 50, 0, 0 ]
-    const ptM = [ 50, 0, 0 ]
+    const ptB = { X: 10, Y: 0, Z: 0 }
+    const ptC = { X: 10, Y: 10, Z: 0 }
+    const ptD = { X: 0, Y: 10, Z: 0 }
+    const ptE = { X: 20, Y: 20, Z: 20 }
+    const ptF = { X: 30, Y: 0, Z: 0 }
+    const ptG = { X: 35, Y: 5, Z: 0 }
+    const ptH = { X: 40, Y: -5, Z: 0 }
+    const ptI = { X: 45, Y: 5, Z: 0 }
+    const ptJ = { X: 50, Y: 0, Z: 0 }
+    const ptK = { X: 50, Y: 0, Z: 0 }
+    const ptL = { X: 50, Y: 0, Z: 0 }
+    const ptM = { X: 50, Y: 0, Z: 0 }
 
     const red = { r: 255, g: 0, b: 0, a: 0 }
     const blue = { r: 0, g: 0, b: 255, a: 0 }
+    const normal = { X: 0, Y: 0, Z: 0 }
 
     const pointCloud = new rhino.PointCloud()
     pointCloud.add( ptA )
-    pointCloud.addPointColor( ptC, blue )
-    pointCloud.addPointNormalColor( ptD, [0,0,0], red )
-    pointCloud.addPointNormalColor( ptE, [0,0,0], blue )
-    pointCloud.addPointNormalColor( ptF, [0,0,0], red )
-    pointCloud.addPointNormalColor( ptG, [0,0,0], blue )
-    pointCloud.addPointNormalColor( ptH, [0,0,0], red )
-    pointCloud.addPointNormalColor( ptI, [0,0,0], red )
-    pointCloud.addPointNormalColor( ptJ, [0,0,0], red )
+    pointCloud.add( ptC, blue )
+    pointCloud.add( ptD, normal, red )
+    pointCloud.add( ptE, normal, blue )
+    pointCloud.add( ptF, normal, red )
+    pointCloud.add( ptG, normal, blue )
+    pointCloud.add( ptH, normal, red )
+    pointCloud.add( ptI, normal, red )
+    pointCloud.add( ptJ, normal, red )
 
-    doc.objects().add( pointCloud, oa_pointClouds )
+    doc.objects.add( pointCloud, oa_pointClouds )
 
     // -- CURVES -- //
 
@@ -121,53 +124,53 @@ function create () {
     // LINE //
 
     const line = new rhino.LineCurve( ptA, ptE )
-    doc.objects().add( line, oa_curves )
+    doc.objects.add( line, oa_curves )
 
     // CIRCLE //
 
     const circle = new rhino.Circle( 10 )
-    doc.objects().add( circle.toNurbsCurve(), oa_curves )
+    doc.objects.add( rhino.Circle.toNurbsCurve( circle ), oa_curves )
 
     // ARC //
 
     const arc = new rhino.Arc( circle, Math.PI )
-    doc.objects().add( arc.toNurbsCurve(), oa_curves )
+    doc.objects.add( rhino.Arc.toNurbsCurve( arc ), oa_curves )
 
     // ELLIPSE //
 
     // CURVE //
 
     const curvePoints = new rhino.Point3dList()
-    curvePoints.add( ptF[0], ptF[1], ptF[2] )
-    curvePoints.add( ptG[0], ptG[1], ptG[2] )
-    curvePoints.add( ptH[0], ptH[1], ptH[2] )
-    curvePoints.add( ptI[0], ptI[1], ptI[2] )
-    curvePoints.add( ptJ[0], ptJ[1], ptJ[2] )
+    curvePoints.add( ptF )
+    curvePoints.add( ptG )
+    curvePoints.add( ptH )
+    curvePoints.add( ptI )
+    curvePoints.add( ptJ )
 
     const nurbsCurveD1 = rhino.NurbsCurve.create( false, 1, curvePoints )
     const nurbsCurveD2 = rhino.NurbsCurve.create( false, 2, curvePoints )
     const nurbsCurveD3 = rhino.NurbsCurve.create( false, 3, curvePoints )
     const nurbsCurveD4 = rhino.NurbsCurve.create( false, 4, curvePoints )
 
-    doc.objects().add( nurbsCurveD1, oa_curves )
-    doc.objects().add( nurbsCurveD2, oa_curves )
-    doc.objects().add( nurbsCurveD3, oa_curves )
-    doc.objects().add( nurbsCurveD4, oa_curves )
+    doc.objects.add( nurbsCurveD1, oa_curves )
+    doc.objects.add( nurbsCurveD2, oa_curves )
+    doc.objects.add( nurbsCurveD3, oa_curves )
+    doc.objects.add( nurbsCurveD4, oa_curves )
 
     // PolyCurve
 
     const polyCurve = new rhino.PolyCurve()
 
-    let xform = rhino.Transform.translationXYZ(20, 0, 20)
-    circle.transform(xform)
+    let xform = rhino.Transform.translation( 20, 0, 20 )
+    rhino.Circle.transform( circle, xform )  // circles are values: this moves `circle`
     const arc2 = new rhino.Arc( circle, Math.PI )
-    const p1 = arc2.startPoint
-    const p2 = [ p1[0] + 10, p1[1], p1[2] + 10 ]
+    const p1 = rhino.Arc.startPoint( arc2 )
+    const p2 = { X: p1.X + 10, Y: p1.Y, Z: p1.Z + 10 }
     const line2 = new rhino.Line( p1, p2 )
 
-    let r1 = polyCurve.appendArc(arc2)
-    let r2 = polyCurve.appendLine(line2)
-    doc.objects().add( polyCurve, oa_curves )
+    let r1 = polyCurve.append( arc2 )
+    let r2 = polyCurve.append( line2 )
+    doc.objects.add( polyCurve, oa_curves )
 
     // -- MESHES -- //
 
@@ -175,24 +178,24 @@ function create () {
     oa_meshes.layerIndex = meshes_layer_index
 
     const mesh = new rhino.Mesh()
-    mesh.vertices().add( ptA[0], ptA[1], ptA[2] )
-    mesh.vertices().add( ptB[0], ptB[1], ptB[2] )
-    mesh.vertices().add( ptC[0], ptC[1], ptC[2] )
+    mesh.vertices.add( ptA.X, ptA.Y, ptA.Z )
+    mesh.vertices.add( ptB.X, ptB.Y, ptB.Z )
+    mesh.vertices.add( ptC.X, ptC.Y, ptC.Z )
 
-    mesh.faces().addTriFace( 0, 1, 2 )
+    mesh.faces.addFace( 0, 1, 2 )
 
-    mesh.vertexColors().add( 255, 0, 255 )
-    mesh.vertexColors().add( 0, 255, 255 )
-    mesh.vertexColors().add( 255, 255, 255 )
+    mesh.vertexColors.add( 255, 0, 255 )
+    mesh.vertexColors.add( 0, 255, 255 )
+    mesh.vertexColors.add( 255, 255, 255 )
 
-    mesh.normals().computeNormals()
+    mesh.normals.computeNormals()
 
-    xform = rhino.Transform.translationVector( [1,10,20] )
+    xform = rhino.Transform.translation( { X: 1, Y: 10, Z: 20 } )
     //const xform = rhino.Transform.rotation( [10, 10, 10], [3, 3, 3], [0,0,0] )
     //xform = rhino.Transform.mirror([0,0,0])
     mesh.transform(xform)
 
-    doc.objects().add( mesh, oa_meshes )
+    doc.objects.add( mesh, oa_meshes )
 
     // -- BREPS -- //
 
@@ -203,7 +206,7 @@ function create () {
     const sphere = new rhino.Sphere( ptA, 2.5 )
     const brep = rhino.Brep.createFromSphere( sphere )
 
-    doc.objects().add( brep, oa_breps )
+    doc.objects.add( brep, oa_breps )
 
     // -- EXTRUSIONS -- //
 
@@ -213,7 +216,7 @@ function create () {
     const extrusion = rhino.Extrusion.create( nurbsCurveD4, 10, false )
 
     // Rhino3dmLoader will warn you that there is no mesh geometry
-    doc.objects().add( extrusion, oa_extrusions )
+    doc.objects.add( extrusion, oa_extrusions )
 
     // -- SUBD -- //
 
@@ -223,7 +226,7 @@ function create () {
     oa_dots.layerIndex = textdot_layer_index
 
     const dot = new rhino.TextDot( 'Hello!', ptD )
-    doc.objects().add( dot, oa_dots )
+    doc.objects.add( dot, oa_dots )
 
     // create a copy of the doc.toByteArray data to get an ArrayBuffer
     let arr = new Uint8Array( doc.toByteArray() ).buffer
