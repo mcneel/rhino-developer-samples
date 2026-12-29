@@ -8,8 +8,13 @@
 // CRhinoFileExportPlugIn.
 //
 // CRhinoImportExportPlugIn is a sibling of those two, not a child of either.
+//
+// The plug-in also derives from CRhinoFileIOOptionsProvider, which declares the
+// options of its file types. Rhino resolves them before every read and write and
+// passes them to ReadFile and WriteFile in the OptionsDictionary(). ReadFile and
+// WriteFile never prompt.
 
-class CSampleImportExportPluginPlugIn : public CRhinoImportExportPlugIn
+class CSampleImportExportPluginPlugIn : public CRhinoImportExportPlugIn, public CRhinoFileIOOptionsProvider
 {
 public:
   CSampleImportExportPluginPlugIn();
@@ -44,16 +49,15 @@ public:
   // AddFileType.
   int WriteFile(const wchar_t* filename, int index, CRhinoDoc& doc, const CRhinoFileWriteOptions& options) override;
 
-  // One per direction. The file type alone would not tell them apart: this plug-in
-  // uses one description for both directions, which is normal for a format that is
-  // read and written.
-  void DisplayImportOptionsDialog(HWND parent, const CRhinoFileType& fileType) override;
-  void DisplayExportOptionsDialog(HWND parent, const CRhinoFileType& fileType) override;
+  // CRhinoFileIOOptionsProvider. From the declarations Rhino builds the options
+  // dialog, the command line options of -Import and -Export, and the settings it
+  // saves the values in.
+  bool GetFileIOOptionDeclarations(const CRhinoFileIOOptionsContext& context, CRhinoFileIOOptionDeclarations& declarations) override;
 
 private:
   ON_wString m_plugin_version;
 
-  // Written into the file header and checked when reading.
+  // The first line of a written file. ReadFile skips it.
   static const wchar_t* FileHeader();
 };
 

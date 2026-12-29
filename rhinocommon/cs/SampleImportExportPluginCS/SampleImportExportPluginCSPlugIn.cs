@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Rhino;
+using Rhino.Collections;
 using Rhino.DocObjects;
 using Rhino.FileIO;
 using Rhino.Geometry;
@@ -13,7 +14,7 @@ namespace SampleImportExportPluginCS
   /// <summary>
   /// The C# counterpart of cpp/SampleImportExportPlugin: one plug-in that both reads and
   /// writes a format, derived from ImportExportPlugIn rather than from FileImportPlugIn
-  /// and FileExportPlugIn.
+  /// and FileExportPlugIn. Its options are declared by SampleOptionsProvider.
   /// </summary>
   public class SampleImportExportPluginCSPlugIn : ImportExportPlugIn
   {
@@ -32,17 +33,28 @@ namespace SampleImportExportPluginCS
 
     protected override FileTypeList AddFileTypes(FileReadOptions options)
     {
-      // The last argument adds an Options button to the file dialog, which is what makes
-      // DisplayImportOptionsDialog reachable.
+      // The last argument adds an Options button to the file dialog. It opens the options
+      // dialog Rhino builds from SampleOptionsProvider's declarations.
       return new FileTypeList(FileDescription, FileExtension, true);
     }
 
     protected override FileTypeList AddFileTypes(FileWriteOptions options)
     {
       // Deliberately the same description and extension as the read list. A format the
-      // plug-in both reads and writes normally looks identical in both dialogs, which is
-      // why the options dialog is one override per direction.
+      // plug-in both reads and writes normally looks identical in both dialogs.
       return new FileTypeList(FileDescription, FileExtension, true);
+    }
+
+    #endregion
+
+    #region Options
+
+    // Rhino asks the provider for the options before every read and write of these file
+    // types, and passes them to ReadFile and WriteFile in the OptionsDictionary. ReadFile and
+    // WriteFile never prompt.
+    protected override FileIOOptionsProvider CreateFileIOOptionsProvider()
+    {
+      return new SampleOptionsProvider();
     }
 
     #endregion
@@ -54,15 +66,20 @@ namespace SampleImportExportPluginCS
       if (string.IsNullOrEmpty(filename) || doc == null)
         return false;
 
-      int pointCount = 0;
+      ArchivableDictionary values = options.OptionsDictionary;
+      double scale = SampleOptions.GetNumber(values, SampleOptions.Scale, SampleOptions.DefaultScale);
+      bool groupPoints = SampleOptions.GetBool(values, SampleOptions.GroupPoints, SampleOptions.DefaultGroupPoints);
+
+      var ids = new List<Guid>();
       try
       {
         foreach (string line in File.ReadLines(filename))
         {
           if (TryParsePoint(line, out Point3d point))
           {
-            doc.Objects.AddPoint(point);
-            pointCount++;
+            Guid id = doc.Objects.AddPoint(point * scale);
+            if (id != Guid.Empty)
+              ids.Add(id);
           }
         }
       }
@@ -72,12 +89,18 @@ namespace SampleImportExportPluginCS
         return false;
       }
 
-      if (pointCount > 0)
+      if (groupPoints && ids.Count > 0)
+        doc.Groups.Add(ids);
+
+      if (ids.Count > 0)
         doc.Views.Redraw();
 
-      RhinoApp.WriteLine("Read {0} points from {1}", pointCount, filename);
+      RhinoApp.WriteLine("Read {0} points from {1}", ids.Count, filename);
       return true;
     }
+
+    // Any of the separators WriteFile writes: comma, space or tab.
+    private static readonly char[] Separators = { ',', ' ', '\t' };
 
     private static bool TryParsePoint(string line, out Point3d point)
     {
@@ -85,7 +108,7 @@ namespace SampleImportExportPluginCS
       if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith("#", StringComparison.Ordinal))
         return false;
 
-      string[] fields = line.Split(',');
+      string[] fields = line.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
       if (fields.Length != 3)
         return false;
 
@@ -108,6 +131,19 @@ namespace SampleImportExportPluginCS
     {
       if (string.IsNullOrEmpty(filename) || doc == null)
         return WriteFileResult.Failure;
+
+      ArchivableDictionary values = options.OptionsDictionary;
+      string separator = SampleOptions.SeparatorText(
+        SampleOptions.GetString(values, SampleOptions.Separator, SampleOptions.DefaultSeparator));
+      // "R" writes the shortest text that reads back as the same double.
+      string format = "R";
+      if (!SampleOptions.GetBool(values, SampleOptions.FullPrecision, SampleOptions.DefaultFullPrecision))
+      {
+        int places = SampleOptions.GetInteger(values, SampleOptions.DecimalPlaces, SampleOptions.DefaultDecimalPlaces);
+        // Rhino keeps the value in the declared range; a plug-in calling WriteFile directly may not.
+        places = Math.Clamp(places, SampleOptions.MinimumDecimalPlaces, SampleOptions.MaximumDecimalPlaces);
+        format = "F" + places.ToString(CultureInfo.InvariantCulture);
+      }
 
       // Export writes only what is selected; Save writes everything.
       var settings = new ObjectEnumeratorSettings
@@ -133,10 +169,10 @@ namespace SampleImportExportPluginCS
           writer.WriteLine(FileHeader);
           foreach (Point3d point in points)
           {
-            writer.WriteLine("{0},{1},{2}",
-              point.X.ToString("R", CultureInfo.InvariantCulture),
-              point.Y.ToString("R", CultureInfo.InvariantCulture),
-              point.Z.ToString("R", CultureInfo.InvariantCulture));
+            writer.WriteLine(string.Join(separator,
+              point.X.ToString(format, CultureInfo.InvariantCulture),
+              point.Y.ToString(format, CultureInfo.InvariantCulture),
+              point.Z.ToString(format, CultureInfo.InvariantCulture)));
           }
         }
       }
@@ -151,31 +187,118 @@ namespace SampleImportExportPluginCS
     }
 
     #endregion
+  }
 
-    #region Options
-
-    protected override void DisplayImportOptionsDialog(IntPtr parent, string description, string extension)
+  /// <summary>
+  /// Declares the options of both file types. From the declarations Rhino builds the options
+  /// dialog, the command line prompt of -Import and -Export, and the settings it saves them in.
+  /// </summary>
+  internal sealed class SampleOptionsProvider : FileIOOptionsProvider
+  {
+    public override bool GetFileIOOptionDeclarations(FileIOOptionsContext context, FileIOOptionDeclarations declarations)
     {
-      ShowOptionsMessage("import", description, extension);
+      // Interactive reads and writes show the options dialog. This lets the dialog offer
+      // "don't show this dialog again"; the Options button in the file dialog still opens it,
+      // and the ResetMessageBoxes command clears it.
+      declarations.OfferDontShowAgain = true;
+
+      if (context.Direction == FileIODirection.Import)
+      {
+        declarations.AddNumber(SampleOptions.Scale, SampleOptions.DefaultScale, 1.0e-6, 1.0e6)
+          .SetDescription("Multiplies every coordinate that is read");
+        declarations.AddBool(SampleOptions.GroupPoints, "No", "Yes", SampleOptions.DefaultGroupPoints)
+          .SetLabel("Put the points in a group");
+        return true;
+      }
+
+      // Called again after every change, with the values so far in CurrentValues, so an
+      // option can follow another one. Declare the same keys every time; SetAvailable(false)
+      // on one that does not apply.
+      bool fullPrecision = SampleOptions.DefaultFullPrecision;
+      FileIOOptions current = context.CurrentValues;
+      if (current != null && current.TryGetBool(SampleOptions.FullPrecision, out bool b))
+        fullPrecision = b;
+
+      declarations.AddList(SampleOptions.Separator, SampleOptions.DefaultSeparator)
+        .AddChoice("Comma", SampleOptions.SeparatorComma)
+        .AddChoice("Space", SampleOptions.SeparatorSpace)
+        .AddChoice("Tab", SampleOptions.SeparatorTab);
+      declarations.AddBool(SampleOptions.FullPrecision, "No", "Yes", SampleOptions.DefaultFullPrecision)
+        .SetLabel("Full precision")
+        .SetGroup("Numbers")
+        .SetDescription("Write each coordinate with as many digits as it takes to read it back unchanged");
+      declarations.AddInteger(SampleOptions.DecimalPlaces, SampleOptions.DefaultDecimalPlaces,
+          SampleOptions.MinimumDecimalPlaces, SampleOptions.MaximumDecimalPlaces)
+        .SetLabel("Decimal places")
+        .SetGroup("Numbers")
+        .SetAvailable(!fullPrecision);
+      return true;
+    }
+  }
+
+  /// <summary>
+  /// Option keys and defaults, used by the declarations and by ReadFile and WriteFile.
+  /// </summary>
+  internal static class SampleOptions
+  {
+    // Import
+    public const string Scale = "Scale";
+    public const double DefaultScale = 1.0;
+    public const string GroupPoints = "GroupPoints";
+    public const bool DefaultGroupPoints = false;
+
+    // Export
+    public const string Separator = "Separator";
+    public const string SeparatorComma = "comma";
+    public const string SeparatorSpace = "space";
+    public const string SeparatorTab = "tab";
+    public const string DefaultSeparator = SeparatorComma;
+    public const string FullPrecision = "FullPrecision";
+    public const bool DefaultFullPrecision = true;
+    public const string DecimalPlaces = "DecimalPlaces";
+    public const int DefaultDecimalPlaces = 6;
+    public const int MinimumDecimalPlaces = 0;
+    public const int MaximumDecimalPlaces = 15;
+
+    public static string SeparatorText(string separator)
+    {
+      switch (separator)
+      {
+        case SeparatorSpace: return " ";
+        case SeparatorTab: return "\t";
+        default: return ",";
+      }
     }
 
-    protected override void DisplayExportOptionsDialog(IntPtr parent, string description, string extension)
+    // Rhino puts every declared key in the dictionary. A plug-in that calls ReadFile or
+    // WriteFile directly may leave keys out, so a missing key reads as its default.
+
+    public static bool GetBool(ArchivableDictionary values, string key, bool defaultValue)
     {
-      ShowOptionsMessage("export", description, extension);
+      return values != null && values.TryGetBool(key, out bool value) ? value : defaultValue;
     }
 
-    private static void ShowOptionsMessage(string direction, string description, string extension)
+    public static int GetInteger(ArchivableDictionary values, string key, int defaultValue)
     {
-      // Rhino.UI.Dialogs rather than a WinForms message box, so the plug-in stays
-      // buildable and usable on Mac and Linux. The parent handle is unused for the
-      // same reason.
-      string message = string.Format(CultureInfo.CurrentCulture,
-        "SampleImportExportPluginCS options for {0}.\r\n\r\nFile type: {1}\r\nExtension: {2}",
-        direction, description, extension);
-
-      Rhino.UI.Dialogs.ShowMessage(message, "SampleImportExportPluginCS");
+      return values != null && values.TryGetInteger(key, out int value) ? value : defaultValue;
     }
 
-    #endregion
+    public static double GetNumber(ArchivableDictionary values, string key, double defaultValue)
+    {
+      // Rhino passes a double. A direct caller may pass an Int32.
+      if (values != null && values.TryGetValue(key, out object value))
+      {
+        if (value is double d)
+          return d;
+        if (value is int i)
+          return i;
+      }
+      return defaultValue;
+    }
+
+    public static string GetString(ArchivableDictionary values, string key, string defaultValue)
+    {
+      return values != null && values.TryGetString(key, out string value) ? value : defaultValue;
+    }
   }
 }

@@ -43,10 +43,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <!--
     Optional source-tree build. Set RhinoSourceTree to a Rhino repo root, e.g.
-      msbuild /p:RhinoSourceTree=C:\mcneel\rhino9x
-    Use this while CRhinoImportExportPlugIn has not shipped in an installed C++
-    SDK. It bypasses the Rhino.Cpp.PlugIn.props sheets, which resolve the SDK
-    from the registry.
+      msbuild /p:RhinoSourceTree=C:\mcneel\rhino10x
+    Use this while CRhinoImportExportPlugIn and CRhinoFileIOOptionsProvider, which
+    are in Rhino 10, have not shipped in an installed C++ SDK. It bypasses the
+    Rhino.Cpp.PlugIn.props sheets, which resolve the SDK from the registry.
 
     RhinoSourceTree can come from /p: on the command line or from an environment
     variable of the same name. Neither is set when building inside Visual Studio,
@@ -55,7 +55,7 @@
     This has to be resolved before Microsoft.Cpp.props reads UseDebugLibraries.
   -->
   <PropertyGroup Condition="'$(RhinoSourceTree)' == ''">
-    <RhinoSourceTreeDefault>$(MSBuildThisFileDirectory)..\..\..\rhino9x</RhinoSourceTreeDefault>
+    <RhinoSourceTreeDefault>$(MSBuildThisFileDirectory)..\..\..\rhino10x</RhinoSourceTreeDefault>
     <RhinoSourceTree Condition="exists('$(RhinoSourceTreeDefault)\src4\rhino4\SDK\inc\RhinoSdkStdafxPreamble.h')">$(RhinoSourceTreeDefault)</RhinoSourceTree>
   </PropertyGroup>
   <PropertyGroup>
@@ -88,10 +88,11 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-   <RhinoSdkVersion>9.0</RhinoSdkVersion>
+   <RhinoSdkVersion>10.0</RhinoSdkVersion>
    <!-- Set RhinoSourceTree to a Rhino repo root to build against that tree's
         headers and libraries instead of an installed C++ SDK. Needed while
-        CRhinoImportExportPlugIn has not shipped in an SDK yet. -->
+        CRhinoImportExportPlugIn and CRhinoFileIOOptionsProvider have not shipped
+        in an SDK yet. -->
    <RhinoSdkPath>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\McNeel\Rhinoceros\SDK\$(RhinoSdkVersion)', 'InstallPath', null, RegistryView.Registry64))</RhinoSdkPath>
   </PropertyGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">

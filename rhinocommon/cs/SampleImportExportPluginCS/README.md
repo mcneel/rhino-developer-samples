@@ -8,22 +8,53 @@ The C++ counterpart is `cpp/SampleImportExportPlugin`.
 
 What it does
 --------------------
-Reads and writes `.sampleptscs`, a text file holding one `x,y,z` point per line. Export
-writes the selected point objects; Save writes all of them. Both file dialogs show an
-Options button, which reaches a different override per direction.
+Reads and writes `.sampleptscs`, a text file holding one point per line. Export
+writes the selected point objects; Save writes all of them.
 
 `ImportExportPlugIn` is a sibling of `FileImportPlugIn` and `FileExportPlugIn`, not a
 child of either, so a plug-in derives from one of the three. Its two `AddFileTypes`
 overloads build two separately indexed lists: the same index means different things to
 `ReadFile` and to `WriteFile`.
 
+Options
+--------------------
+The plug-in declares its options instead of asking for them: `CreateFileIOOptionsProvider`
+returns a `Rhino.FileIO.FileIOOptionsProvider`, and Rhino passes the resolved values to
+`ReadFile` and `WriteFile` in the `OptionsDictionary`.
+
+| Direction | Key | Type | Default |
+| --- | --- | --- | --- |
+| Import | `Scale` | Number, 0.000001 to 1000000 | 1.0 |
+| Import | `GroupPoints` | Bool | false |
+| Export | `Separator` | List: `comma`, `space`, `tab` | `comma` |
+| Export | `FullPrecision` | Bool | true |
+| Export | `DecimalPlaces` | Integer, 0 to 15; available when `FullPrecision` is false | 6 |
+
+From the declarations Rhino provides:
+
+- the options dialog of an interactive Import, Open, Export or Save As, and of the Options
+  button in the file dialog, with "don't show this dialog again";
+- the command line options of `-Import` and `-Export`;
+- saving the values in the plug-in's settings;
+- the same options for a script or plug-in that passes them in an options dictionary, for
+  example `RhinoDoc.Export(path, dictionary)`.
+
+`ReadFile` and `WriteFile` read every key with a default, because a plug-in that calls them
+directly may leave keys out.
+
+Not shown here: localized option names (`LocalizeStringPair`), an Action option, a
+MeshParameters option, `OnFileIOOptionChanged`, keeping existing settings keys
+(`LoadFileIOOptions`/`SaveFileIOOptions`), and a provider's own options dialog
+(`ShowFileIOOptionsDialog`).
+
 Building Sample
 --------------------
-`Rhino.PlugIns.ImportExportPlugIn` is not in a published RhinoCommon package yet, so the
-project references a Rhino source tree instead of the NuGet package. Point it at yours:
+`Rhino.PlugIns.ImportExportPlugIn` and `Rhino.FileIO.FileIOOptionsProvider` are in Rhino 10
+and not in a published RhinoCommon package yet, so the project references a Rhino 10 source
+tree instead of the NuGet package. Point it at yours:
 
-    dotnet build -p:RhinoSourceBin=C:\mcneel\rhino9x\src4\bin\Debug\netcore
-    dotnet build -p:RhinoSourceBin=$HOME/mcneel/rhino9x/src4/bin/DebugMacRhino
+    dotnet build -p:RhinoSourceBin=C:\mcneel\rhino10x\src4\bin\Debug\netcore
+    dotnet build -p:RhinoSourceBin=$HOME/mcneel/rhino10x/src4/bin/DebugMacRhino
 
 Without the property, the project uses the path above for the operating system it builds on.
 Replace the `Reference` group in the `.csproj` with a
