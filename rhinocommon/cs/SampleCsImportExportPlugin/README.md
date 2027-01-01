@@ -1,4 +1,4 @@
-SampleImportExportPluginCS
+SampleCsImportExportPlugin
 ==========================
 
 Sample C# RhinoCommon plug-in that both reads and writes a file format from a single

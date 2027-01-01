@@ -9,23 +9,23 @@ using Rhino.FileIO;
 using Rhino.Geometry;
 using Rhino.PlugIns;
 
-namespace SampleImportExportPluginCS
+namespace SampleCsImportExportPlugin
 {
   /// <summary>
   /// The C# counterpart of cpp/SampleImportExportPlugin: one plug-in that both reads and
   /// writes a format, derived from ImportExportPlugIn rather than from FileImportPlugIn
   /// and FileExportPlugIn. Its options are declared by SampleOptionsProvider.
   /// </summary>
-  public class SampleImportExportPluginCSPlugIn : ImportExportPlugIn
+  public class SampleCsImportExportPluginPlugIn : ImportExportPlugIn
   {
-    public SampleImportExportPluginCSPlugIn()
+    public SampleCsImportExportPluginPlugIn()
     {
       Instance = this;
     }
 
-    public static SampleImportExportPluginCSPlugIn Instance { get; private set; }
+    public static SampleCsImportExportPluginPlugIn Instance { get; private set; }
 
-    private const string FileHeader = "# Rhino SampleImportExportPluginCS point file";
+    private const string FileHeader = "# Rhino SampleCsImportExportPlugin point file";
     private const string FileDescription = "Sample Point Files, C# (*.sampleptscs)";
     private const string FileExtension = ".sampleptscs";
 
@@ -85,7 +85,7 @@ namespace SampleImportExportPluginCS
       }
       catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
       {
-        RhinoApp.WriteLine("SampleImportExportPluginCS could not read {0}: {1}", filename, ex.Message);
+        RhinoApp.WriteLine("SampleCsImportExportPlugin could not read {0}: {1}", filename, ex.Message);
         return false;
       }
 
@@ -178,7 +178,7 @@ namespace SampleImportExportPluginCS
       }
       catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
       {
-        RhinoApp.WriteLine("SampleImportExportPluginCS could not write {0}: {1}", filename, ex.Message);
+        RhinoApp.WriteLine("SampleCsImportExportPlugin could not write {0}: {1}", filename, ex.Message);
         return WriteFileResult.Failure;
       }
 

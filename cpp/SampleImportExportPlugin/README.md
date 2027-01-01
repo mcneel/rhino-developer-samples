@@ -4,7 +4,7 @@ SampleImportExportPlugin
 Sample C++ plug-in that both reads and writes a file format from a single plug-in
 class, `CRhinoImportExportPlugIn`.
 
-The C# counterpart is `rhinocommon/cs/SampleImportExportPluginCS`.
+The C# counterpart is `rhinocommon/cs/SampleCsImportExportPlugin`.
 
 What it does
 --------------------
